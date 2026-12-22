@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>나의 학습 기록</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="eyebrow">공부 노트 복습</p>
+        <h1>나의 학습 기록</h1>
+        <p class="intro">저장한 문항을 과목별로 다시 보고 필요 없는 문항은 삭제할 수 있어요.</p>
+        <a class="page-link" href="/">문항 만들기로 돌아가기</a>
+      </header>
+
+      <section class="records-filter" aria-label="과목별 조회">
+        <label for="subject-filter">과목</label>
+        <select id="subject-filter">
+          <option value="">전체 과목</option>
+        </select>
+      </section>
+
+      <p id="records-status" class="status-message" role="status" aria-live="polite"></p>
+      <section aria-label="저장된 문항">
+        <div id="record-list" class="question-list"></div>
+      </section>
+    </main>
+
+    <script>
+      const subjectFilter = document.querySelector("#subject-filter");
+      const recordsStatus = document.querySelector("#records-status");
+      const recordList = document.querySelector("#record-list");
+      let requestNumber = 0;
+
+      function setStatus(message, success = false) {
+        recordsStatus.textContent = message;
+        recordsStatus.classList.toggle("success", success);
+      }
+
+      async function requestRecords(url, options) {
+        let response;
+        try {
+          response = await fetch(url, options);
+        } catch {
+          throw new Error("기록 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.");
+        }
+        let payload;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error("학습 기록을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        }
+
+        if (!response.ok || !payload || !payload.success) {
+          throw new Error(
+            payload && typeof payload.error === "string"
+              ? payload.error
+              : "학습 기록을 처리하지 못했어요. 잠시 후 다시 시도해 주세요."
+          );
+        }
+        if (
+          (!options || (options.method || "GET") === "GET") &&
+          (!Array.isArray(payload.records) || !Array.isArray(payload.subjects))
+        ) {
+          throw new Error("학습 기록 응답을 확인할 수 없어요. 다시 시도해 주세요.");
+        }
+        return payload;
+      }
+
+      function updateSubjectOptions(subjects, selectedSubject) {
+        const options = [new Option("전체 과목", "")];
+        for (const subject of subjects) {
+          options.push(new Option(subject, subject));
+        }
+        subjectFilter.replaceChildren(...options);
+        subjectFilter.value = subjects.includes(selectedSubject)
+          ? selectedSubject
+          : "";
+      }
+
+      function renderRecords(records) {
+        if (records.length === 0) {
+          const emptyMessage = document.createElement("p");
+          emptyMessage.className = "empty-message";
+          emptyMessage.textContent = "저장된 문항이 없습니다.";
+          recordList.replaceChildren(emptyMessage);
+          return;
+        }
+
+        const cards = records.map((record) => {
+          const card = document.createElement("article");
+          card.className = "question-card";
+
+          const cardHeader = document.createElement("div");
+          cardHeader.className = "record-card-header";
+
+          const metadata = document.createElement("div");
+          metadata.className = "record-metadata";
+          const subject = document.createElement("p");
+          subject.className = "record-subject";
+          subject.textContent = record.subject;
+          const createdAt = document.createElement("p");
+          createdAt.className = "record-date";
+          const date = new Date(record.created_at);
+          createdAt.textContent = Number.isNaN(date.getTime())
+            ? ""
+            : new Intl.DateTimeFormat("ko-KR", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }).format(date);
+          metadata.append(subject, createdAt);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "record-delete-button";
+          deleteButton.dataset.recordId = record.id;
+          deleteButton.textContent = "삭제";
+          cardHeader.append(metadata, deleteButton);
+          card.append(cardHeader);
+
+          const heading = document.createElement("h2");
+          heading.className = "record-question";
+          heading.textContent = record.question;
+          card.append(heading);
+
+          const choices = document.createElement("ol");
+          choices.className = "choices";
+          for (const choice of record.choices) {
+            const item = document.createElement("li");
+            item.textContent = choice;
+            if (choice === record.answer) {
+              item.classList.add("correct-answer");
+              const label = document.createElement("span");
+              label.className = "answer-label";
+              label.textContent = "정답";
+              item.append(" ", label);
+            }
+            choices.append(item);
+          }
+          card.append(choices);
+
+          const explanation = document.createElement("p");
+          explanation.className = "explanation";
+          explanation.textContent = `해설: ${record.explanation}`;
+          card.append(explanation);
+          return card;
+        });
+        recordList.replaceChildren(...cards);
+      }
+
+      async function loadRecords(subject = "") {
+        const currentRequest = ++requestNumber;
+        setStatus("");
+        const url = subject
+          ? `/api/records?subject=${encodeURIComponent(subject)}`
+          : "/api/records";
+
+        try {
+          const payload = await requestRecords(url);
+          if (currentRequest === requestNumber) {
+            renderRecords(payload.records);
+          }
+        } catch (error) {
+          if (currentRequest === requestNumber) {
+            setStatus(error.message);
+          }
+        }
+      }
+
+      async function refreshAfterDelete() {
+        const selectedSubject = subjectFilter.value;
+        const payload = await requestRecords("/api/records");
+        updateSubjectOptions(payload.subjects, selectedSubject);
+        if (subjectFilter.value) {
+          await loadRecords(subjectFilter.value);
+        } else {
+          renderRecords(payload.records);
+        }
+      }
+
+      subjectFilter.addEventListener("change", () => {
+        loadRecords(subjectFilter.value);
+      });
+
+      recordList.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-record-id]");
+        if (!button || !window.confirm("이 문항을 삭제할까요?")) {
+          return;
+        }
+
+        button.disabled = true;
+        setStatus("");
+        try {
+          await requestRecords(
+            `/api/records?id=${encodeURIComponent(button.dataset.recordId)}`,
+            { method: "DELETE" }
+          );
+          await refreshAfterDelete();
+          setStatus("문항을 삭제했어요.", true);
+        } catch (error) {
+          button.disabled = false;
+          setStatus(error.message);
+        }
+      });
+
+      async function initializeRecords() {
+        try {
+          const payload = await requestRecords("/api/records");
+          updateSubjectOptions(payload.subjects, "");
+          renderRecords(payload.records);
+        } catch (error) {
+          setStatus(error.message);
+        }
+      }
+
+      initializeRecords();
+    </script>
+  </body>
+</html>
