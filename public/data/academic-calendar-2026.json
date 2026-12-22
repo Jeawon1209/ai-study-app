@@ -1,0 +1,22 @@
+{
+  "year": 2026,
+  "source": {
+    "name": "연성대학교 간호학과 학사일정",
+    "url": "https://dept.yeonsung.ac.kr/nursing/cms/FR_CON/index.do?MENU_ID=150",
+    "checkedAt": "2026-12-22",
+    "note": "학교 공식 홈페이지에서 확인해 등록한 데이터입니다. 실시간 자동 연동이 아니며, 일정은 학교 사정에 따라 변경될 수 있습니다."
+  },
+  "events": [
+    { "id": "school-2026-12-02", "title": "2027학년도 수시2차 면접/실기고사", "startDate": "2026-12-02", "endDate": "2026-12-06" },
+    { "id": "school-2026-12-08", "title": "공휴일 보강기간", "startDate": "2026-12-08", "endDate": "2026-12-11" },
+    { "id": "school-2026-12-14-exam", "title": "기말고사 기간", "startDate": "2026-12-14", "endDate": "2026-12-18" },
+    { "id": "school-2026-12-14-grade", "title": "성적입력 기간", "startDate": "2026-12-14", "endDate": "2026-12-24" },
+    { "id": "school-2026-12-17", "title": "2027학년도 수시2차 합격자 발표", "startDate": "2026-12-17", "endDate": "2026-12-17" },
+    { "id": "school-2026-12-18", "title": "수업일수 4/4선", "startDate": "2026-12-18", "endDate": "2026-12-18" },
+    { "id": "school-2026-12-21-vacation", "title": "동계방학 시작", "startDate": "2026-12-21", "endDate": "2026-12-21" },
+    { "id": "school-2026-12-21-register", "title": "2027학년도 수시 합격자 등록기간", "startDate": "2026-12-21", "endDate": "2026-12-23" },
+    { "id": "school-2026-12-21-fusion", "title": "동계 융합학기", "startDate": "2026-12-21", "endDate": "2026-12-29" },
+    { "id": "school-2026-12-25", "title": "성탄절", "startDate": "2026-12-25", "endDate": "2026-12-25" },
+    { "id": "school-2026-12-28", "title": "성적열람 및 이의신청기간", "startDate": "2026-12-28", "endDate": "2026-12-31" }
+  ]
+}

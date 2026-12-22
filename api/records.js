@@ -8,13 +8,18 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
+// 과목명은 앞뒤 공백을 지우고 연속된 공백을 하나로 합쳐 같은 과목이 중복되지 않게 한다.
+function normalizeSubject(value) {
+  return value.trim().replace(/\s+/g, " ");
+}
+
 function validateQuestions(body) {
   if (
     !body ||
     typeof body !== "object" ||
     Array.isArray(body) ||
     typeof body.subject !== "string" ||
-    !body.subject.trim() ||
+    !normalizeSubject(body.subject) ||
     !Array.isArray(body.questions) ||
     body.questions.length < 3 ||
     body.questions.length > 5
@@ -43,7 +48,7 @@ function validateQuestions(body) {
     }
 
     rows.push({
-      subject: body.subject.trim(),
+      subject: normalizeSubject(body.subject),
       question: question.question.trim(),
       choices: question.choices.map((choice) => choice.trim()),
       answer: question.answer.trim(),
@@ -94,9 +99,10 @@ async function readSupabaseRows(response) {
 }
 
 function getSubjects(rows) {
-  return [...new Set(rows.map((row) => row.subject))].sort((a, b) =>
-    a.localeCompare(b, "ko")
-  );
+  const subjects = rows
+    .map((row) => normalizeSubject(row.subject || ""))
+    .filter(Boolean);
+  return [...new Set(subjects)].sort((a, b) => a.localeCompare(b, "ko"));
 }
 
 module.exports = async function records(req, res) {
@@ -161,8 +167,8 @@ module.exports = async function records(req, res) {
         order: "created_at.desc,id.asc",
       });
       const subject = requestUrl.searchParams.get("subject");
-      if (subject && subject.trim()) {
-        query.set("subject", `eq.${subject.trim()}`);
+      if (subject && normalizeSubject(subject)) {
+        query.set("subject", `eq.${normalizeSubject(subject)}`);
       }
 
       const response = await sendSupabaseRequest(

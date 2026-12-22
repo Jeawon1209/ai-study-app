@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Y-ON · 학사일정</title>
+    <link rel="stylesheet" href="/yon.css">
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-inner">
+        <a class="logo" href="/">
+          <span class="logo-mark" aria-hidden="true">Y</span>
+          <span>
+            <span class="logo-name">Y-ON.</span>
+            <span class="logo-sub">보건계열 학습관리</span>
+          </span>
+        </a>
+        <nav class="gnb" aria-label="주요 메뉴">
+          <a class="menu home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈 대시보드</a>
+          <a class="menu schedule" href="/schedule.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>학사일정</a>
+          <a class="menu materials" href="/materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>전공 자료실</a>
+          <a class="menu records" href="/records.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>나의 학습 기록</a>
+          <a class="menu assistant" href="/ai-assistant.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>AI 학습 도우미</a>
+        </nav>
+      </div>
+    </div>
+
+    <main class="page">
+      <section class="card source-card" aria-labelledby="schedule-title">
+        <div>
+          <h2 id="schedule-title">학사일정</h2>
+          <p>
+            출처: 연성대학교 간호학과 학사일정 ·
+            <strong id="checked-at">확인일 불러오는 중</strong>
+          </p>
+          <p>공식 홈페이지에서 확인해 등록한 데이터입니다. 실시간 자동 연동이 아니므로 최신 내용은 원문에서 확인해 주세요.</p>
+          <p class="empty-message" id="load-error" hidden>학교 일정 데이터를 불러오지 못했어요. 개인 일정은 계속 사용할 수 있어요.</p>
+        </div>
+        <a class="page-link" href="https://dept.yeonsung.ac.kr/nursing/cms/FR_CON/index.do?MENU_ID=150" target="_blank" rel="noopener noreferrer">학교 일정 원문 확인</a>
+      </section>
+
+      <ul class="legend" aria-label="일정 분류">
+        <li class="tag cat-school">학교 일정</li>
+        <li class="tag cat-dept">학과 일정</li>
+        <li class="tag cat-personal">개인 일정</li>
+        <li class="tag cat-extra">비교과 일정</li>
+      </ul>
+
+      <div class="schedule-layout">
+        <div>
+          <section class="card" aria-labelledby="calendar-title">
+            <div class="calendar-header">
+              <div>
+                <h2 id="calendar-title">월별 달력</h2>
+                <p class="event-meta" id="month-label"></p>
+              </div>
+              <div class="calendar-nav">
+                <button type="button" id="prev-month" aria-label="이전 달">‹</button>
+                <button type="button" id="today-button">오늘</button>
+                <button type="button" id="next-month" aria-label="다음 달">›</button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="월별 달력"></div>
+            <p class="event-meta">파란 배경은 학교 일정 기간입니다. 날짜를 누르면 그날의 일정을 볼 수 있어요.</p>
+          </section>
+
+          <section class="card" aria-labelledby="day-title">
+            <div class="list-header">
+              <h2 id="day-title">선택한 날짜</h2>
+              <span class="event-meta" id="selected-date-label"></span>
+            </div>
+            <ul class="event-list" id="day-list"></ul>
+            <p class="empty-message" id="day-empty" hidden>이 날짜에는 등록된 일정이 없어요.</p>
+          </section>
+        </div>
+
+        <div>
+          <section class="card upcoming-card" aria-labelledby="upcoming-title">
+            <div class="list-header">
+              <h2 id="upcoming-title">진행 중 · 다가오는 일정</h2>
+            </div>
+            <ul class="event-list" id="upcoming-list"></ul>
+            <p class="empty-message" id="upcoming-empty" hidden>예정된 일정이 없어요.</p>
+          </section>
+
+          <section class="card" aria-labelledby="month-list-title">
+            <div class="list-header">
+              <h2 id="month-list-title">이번 달 전체 일정</h2>
+            </div>
+            <ul class="event-list" id="event-list"></ul>
+            <p class="empty-message" id="event-empty" hidden>이번 달에는 등록된 일정이 없어요.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="form-title">
+        <div class="list-header">
+          <h2 id="form-title">개인 일정 추가</h2>
+        </div>
+        <form id="event-form" class="form-row">
+          <input type="hidden" id="event-id">
+          <label>
+            일정 제목
+            <input type="text" id="event-title" maxlength="60" required placeholder="예: 간호학 실습 발표">
+          </label>
+          <label>
+            날짜
+            <input type="date" id="event-date" required>
+          </label>
+          <label>
+            메모 (선택)
+            <textarea id="event-memo" rows="2" maxlength="300" placeholder="준비물이나 장소를 적어 두세요."></textarea>
+          </label>
+          <p class="empty-message" id="form-message" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" id="save-button">추가하기</button>
+            <button type="button" id="cancel-button" class="secondary-button" hidden>수정 취소</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="/schedule-data.js"></script>
+    <script>
+      const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
+      const today = getTodayString();
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth() + 1;
+      let selectedDate = today;
+      let editingId = null;
+
+      const elements = {
+        calendar: document.querySelector("#calendar-grid"),
+        monthLabel: document.querySelector("#month-label"),
+        dayList: document.querySelector("#day-list"),
+        dayEmpty: document.querySelector("#day-empty"),
+        dayLabel: document.querySelector("#selected-date-label"),
+        upcomingList: document.querySelector("#upcoming-list"),
+        upcomingEmpty: document.querySelector("#upcoming-empty"),
+        monthList: document.querySelector("#event-list"),
+        monthEmpty: document.querySelector("#event-empty"),
+        form: document.querySelector("#event-form"),
+        formTitle: document.querySelector("#form-title"),
+        formMessage: document.querySelector("#form-message"),
+        idInput: document.querySelector("#event-id"),
+        titleInput: document.querySelector("#event-title"),
+        dateInput: document.querySelector("#event-date"),
+        memoInput: document.querySelector("#event-memo"),
+        saveButton: document.querySelector("#save-button"),
+        cancelButton: document.querySelector("#cancel-button"),
+      };
+
+      function getMonthLabel() {
+        return `${viewYear}년 ${viewMonth}월`;
+      }
+
+      function renderCalendar() {
+        elements.monthLabel.textContent = getMonthLabel();
+
+        const monthEvents = getEventsInMonth(viewYear, viewMonth);
+        const firstWeekday = new Date(viewYear, viewMonth - 1, 1).getDay();
+        const lastDay = new Date(viewYear, viewMonth, 0).getDate();
+        const cells = [];
+
+        WEEKDAY_LABELS.forEach((label) => {
+          const head = document.createElement("div");
+          head.className = "weekday";
+          head.textContent = label;
+          cells.push(head);
+        });
+
+        for (let i = 0; i < firstWeekday; i += 1) {
+          const blank = document.createElement("div");
+          cells.push(blank);
+        }
+
+        for (let day = 1; day <= lastDay; day += 1) {
+          const dateString = toDateString(viewYear, viewMonth, day);
+          const dayEvents = monthEvents.filter((event) => isDateInEvent(dateString, event));
+          const hasSchool = dayEvents.some((event) => event.category === "school");
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "day-cell";
+          if (hasSchool) button.classList.add("has-school");
+          if (dateString === today) button.classList.add("is-today");
+          if (dateString === selectedDate) button.classList.add("is-selected");
+          button.setAttribute("aria-label", `${viewMonth}월 ${day}일, 일정 ${dayEvents.length}개`);
+          button.dataset.date = dateString;
+
+          const number = document.createElement("span");
+          number.textContent = day;
+
+          const dots = document.createElement("span");
+          dots.className = "day-dots";
+          dayEvents.slice(0, 3).forEach((event) => {
+            const dot = document.createElement("span");
+            dot.className = `dot ${SCHEDULE_CATEGORIES[event.category].className}`;
+            dots.append(dot);
+          });
+
+          button.append(number, dots);
+          button.addEventListener("click", () => {
+            selectedDate = dateString;
+            renderAll();
+          });
+          cells.push(button);
+        }
+
+        elements.calendar.replaceChildren(...cells);
+      }
+
+      function createEventItem(event) {
+        const item = createUpcomingItem(event, today);
+        if (event.category === "personal") {
+          const actions = document.createElement("div");
+          actions.className = "event-actions";
+
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.textContent = "수정";
+          editButton.addEventListener("click", () => startEdit(event.id));
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "danger";
+          deleteButton.textContent = "삭제";
+          deleteButton.addEventListener("click", () => deletePersonalEvent(event.id));
+
+          actions.append(editButton, deleteButton);
+          item.querySelector(".event-body").append(actions);
+        }
+        if (getEventStatus(event, today) === "ended") {
+          item.classList.add("is-past");
+        }
+        return item;
+      }
+
+      function renderDayList() {
+        const events = getEventsOnDate(selectedDate);
+        elements.dayLabel.textContent = formatShortDate(selectedDate);
+        elements.dayList.replaceChildren(...events.map(createEventItem));
+        elements.dayEmpty.hidden = events.length > 0;
+      }
+
+      function renderUpcoming() {
+        const events = getUpcomingEvents(5, today);
+        elements.upcomingList.replaceChildren(...events.map(createEventItem));
+        elements.upcomingEmpty.hidden = events.length > 0;
+      }
+
+      function renderMonthList() {
+        const events = getEventsInMonth(viewYear, viewMonth);
+        elements.monthList.replaceChildren(...events.map(createEventItem));
+        elements.monthEmpty.hidden = events.length > 0;
+      }
+
+      function renderAll() {
+        renderCalendar();
+        renderDayList();
+        renderUpcoming();
+        renderMonthList();
+      }
+
+      function resetForm() {
+        editingId = null;
+        elements.form.reset();
+        elements.idInput.value = "";
+        elements.formTitle.textContent = "개인 일정 추가";
+        elements.saveButton.textContent = "추가하기";
+        elements.cancelButton.hidden = true;
+        elements.formMessage.hidden = true;
+      }
+
+      function startEdit(id) {
+        const event = loadPersonalEvents().find((item) => item.id === id);
+        if (!event) return;
+        editingId = id;
+        elements.idInput.value = id;
+        elements.titleInput.value = event.title;
+        elements.dateInput.value = event.date;
+        elements.memoInput.value = event.memo || "";
+        elements.formTitle.textContent = "개인 일정 수정";
+        elements.saveButton.textContent = "저장하기";
+        elements.cancelButton.hidden = false;
+        elements.titleInput.focus();
+      }
+
+      function deletePersonalEvent(id) {
+        const target = loadPersonalEvents().find((item) => item.id === id);
+        if (!target || !confirm(`"${target.title}" 일정을 삭제할까요?`)) return;
+        savePersonalEvents(loadPersonalEvents().filter((item) => item.id !== id));
+        if (editingId === id) resetForm();
+        renderAll();
+      }
+
+      elements.form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = elements.titleInput.value.trim();
+        const date = elements.dateInput.value;
+        const memo = elements.memoInput.value.trim();
+
+        if (!title || !date) {
+          elements.formMessage.textContent = "제목과 날짜를 입력해 주세요.";
+          elements.formMessage.hidden = false;
+          return;
+        }
+
+        const events = loadPersonalEvents();
+        if (editingId) {
+          const index = events.findIndex((item) => item.id === editingId);
+          if (index >= 0) events[index] = { ...events[index], title, date, memo };
+        } else {
+          events.push({ id: `personal-${Date.now()}`, title, date, memo });
+        }
+        savePersonalEvents(events);
+
+        selectedDate = date;
+        const [year, month] = date.split("-").map(Number);
+        viewYear = year;
+        viewMonth = month;
+        resetForm();
+        renderAll();
+      });
+
+      elements.cancelButton.addEventListener("click", resetForm);
+
+      document.querySelector("#prev-month").addEventListener("click", () => {
+        viewMonth -= 1;
+        if (viewMonth === 0) {
+          viewMonth = 12;
+          viewYear -= 1;
+        }
+        renderAll();
+      });
+
+      document.querySelector("#next-month").addEventListener("click", () => {
+        viewMonth += 1;
+        if (viewMonth === 13) {
+          viewMonth = 1;
+          viewYear += 1;
+        }
+        renderAll();
+      });
+
+      document.querySelector("#today-button").addEventListener("click", () => {
+        const current = new Date();
+        viewYear = current.getFullYear();
+        viewMonth = current.getMonth() + 1;
+        selectedDate = today;
+        renderAll();
+      });
+
+      async function init() {
+        renderAll();
+        try {
+          const { source } = await loadSchoolSchedule();
+          document.querySelector("#checked-at").textContent = `확인일 ${source.checkedAt}`;
+        } catch {
+          document.querySelector("#checked-at").textContent = "확인일 정보 없음";
+          document.querySelector("#load-error").hidden = false;
+        }
+        renderAll();
+      }
+
+      init();
+    </script>
+  </body>
+</html>
