@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 학습 도우미 · Y-ON</title>
+    <link rel="stylesheet" href="./yon.css">
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-inner">
+        <a class="logo" href="./">
+          <span class="logo-mark" aria-hidden="true">Y</span>
+          <span>
+            <span class="logo-name">Y-ON.</span>
+            <span class="logo-sub">보건계열 학습관리</span>
+          </span>
+        </a>
+        <nav class="gnb" aria-label="주요 메뉴">
+          <a class="menu home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈 대시보드</a>
+          <a class="menu schedule" href="./schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>학사일정</a>
+          <a class="menu materials" href="./materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>전공 자료실</a>
+          <a class="menu records" href="./records.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>나의 학습 기록</a>
+          <a class="menu assistant" href="./ai-assistant.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>AI 학습 도우미</a>
+        </nav>
+      </div>
+    </div>
+
+    <main class="page narrow">
+      <header class="page-header">
+        <p class="eyebrow">AI 학습 도우미</p>
+        <h1>문항 만들기</h1>
+        <p class="intro">공부한 내용을 입력하면 복습용 4지선다 문항을 만들어 드려요.</p>
+      </header>
+
+      <form id="quiz-form" class="form-card">
+        <label for="subject">과목</label>
+        <input
+          id="subject"
+          name="subject"
+          type="text"
+          placeholder="예: 생명과학"
+          required
+        >
+
+        <label for="content">공부 내용</label>
+        <textarea
+          id="content"
+          name="content"
+          rows="7"
+          maxlength="1000"
+          placeholder="복습할 내용을 입력해 주세요. (최대 1,000자)"
+          required
+        ></textarea>
+        <div class="field-meta">
+          <span>최대 1,000자</span>
+          <span id="content-count">0 / 1,000</span>
+        </div>
+
+        <label for="question-count">문항 수</label>
+        <select id="question-count" name="questionCount">
+          <option value="3">3개</option>
+          <option value="4">4개</option>
+          <option value="5">5개</option>
+        </select>
+
+        <button id="generate-button" type="submit">문항 만들기</button>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <section id="results" class="results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading">생성된 문항</h2>
+        <div id="question-list" class="question-list"></div>
+        <button id="save-questions-button" type="button" hidden>기록에 저장</button>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#quiz-form");
+      const subjectInput = document.querySelector("#subject");
+      const contentInput = document.querySelector("#content");
+      const questionCountInput = document.querySelector("#question-count");
+      const generateButton = document.querySelector("#generate-button");
+      const statusMessage = document.querySelector("#status-message");
+      const contentCount = document.querySelector("#content-count");
+      const saveQuestionsButton = document.querySelector("#save-questions-button");
+      const results = document.querySelector("#results");
+      const questionList = document.querySelector("#question-list");
+      let generatedSubject = "";
+      let generatedQuestions = [];
+
+      contentInput.addEventListener("input", () => {
+        contentCount.textContent = `${contentInput.value.length} / 1,000`;
+      });
+
+      function isValidQuestion(question) {
+        return (
+          question &&
+          typeof question.question === "string" &&
+          question.question.trim() &&
+          Array.isArray(question.choices) &&
+          question.choices.length === 4 &&
+          question.choices.every(
+            (choice) => typeof choice === "string" && choice.trim()
+          ) &&
+          typeof question.answer === "string" &&
+          question.choices.includes(question.answer) &&
+          typeof question.explanation === "string" &&
+          question.explanation.trim()
+        );
+      }
+
+      function renderQuestions(subject, questions) {
+        const cards = questions.map((question, index) => {
+          const card = document.createElement("article");
+          card.className = "question-card";
+
+          const heading = document.createElement("h3");
+          heading.textContent = `${index + 1}. ${question.question}`;
+          card.append(heading);
+
+          const choices = document.createElement("ol");
+          choices.className = "choices";
+          question.choices.forEach((choice) => {
+            const item = document.createElement("li");
+            item.textContent = choice;
+            if (choice === question.answer) {
+              item.classList.add("correct-answer");
+              const label = document.createElement("span");
+              label.className = "answer-label";
+              label.textContent = "정답";
+              item.append(" ", label);
+            }
+            choices.append(item);
+          });
+          card.append(choices);
+
+          const explanation = document.createElement("p");
+          explanation.className = "explanation";
+          explanation.textContent = `해설: ${question.explanation}`;
+          card.append(explanation);
+          return card;
+        });
+
+        questionList.replaceChildren(...cards);
+        generatedSubject = subject;
+        generatedQuestions = questions;
+        saveQuestionsButton.hidden = false;
+        saveQuestionsButton.disabled = false;
+        saveQuestionsButton.textContent = "기록에 저장";
+        results.hidden = false;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        statusMessage.textContent = "";
+        statusMessage.classList.remove("success");
+        const questionCount = Number(questionCountInput.value);
+        generateButton.disabled = true;
+        generateButton.textContent = "생성 중";
+
+        try {
+          const response = await fetch("./api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              subject: subjectInput.value,
+              content: contentInput.value,
+              questionCount,
+            }),
+          });
+          let payload;
+          try {
+            payload = await response.json();
+          } catch {
+            throw new Error("퀴즈를 생성하지 못했어요. 잠시 후 다시 시도해 주세요.");
+          }
+
+          if (!response.ok || !payload || !payload.success) {
+            throw new Error(
+              payload && typeof payload.error === "string"
+                ? payload.error
+                : "퀴즈를 생성하지 못했어요. 잠시 후 다시 시도해 주세요."
+            );
+          }
+
+          if (
+            !Array.isArray(payload.questions) ||
+            payload.questions.length !== questionCount ||
+            !payload.questions.every(isValidQuestion)
+          ) {
+            throw new Error("퀴즈를 생성하지 못했어요. 잠시 후 다시 시도해 주세요.");
+          }
+
+          renderQuestions(subjectInput.value.trim(), payload.questions);
+        } catch (error) {
+          statusMessage.textContent =
+            error instanceof Error && error.message.startsWith("퀴즈를 생성하지 못했어요.")
+              ? error.message
+              : "퀴즈를 생성하지 못했어요. 잠시 후 다시 시도해 주세요.";
+        } finally {
+          generateButton.disabled = false;
+          generateButton.textContent = "문항 만들기";
+        }
+      });
+
+      saveQuestionsButton.addEventListener("click", async () => {
+        statusMessage.textContent = "";
+        statusMessage.classList.remove("success");
+        saveQuestionsButton.disabled = true;
+        saveQuestionsButton.textContent = "저장 중";
+        generateButton.disabled = true;
+
+        try {
+          const response = await fetch("./api/records", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              subject: generatedSubject,
+              questions: generatedQuestions,
+            }),
+          });
+          let payload;
+          try {
+            payload = await response.json();
+          } catch {
+            throw new Error("기록 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+          }
+
+          if (!response.ok || !payload || !payload.success) {
+            throw new Error(
+              payload && typeof payload.error === "string"
+                ? payload.error
+                : "기록 저장에 실패했어요. 잠시 후 다시 시도해 주세요."
+            );
+          }
+
+          statusMessage.textContent = "학습 기록에 저장했어요.";
+          statusMessage.classList.add("success");
+          saveQuestionsButton.textContent = "저장 완료";
+        } catch (error) {
+          if (error instanceof TypeError) {
+            statusMessage.textContent =
+              "기록 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.";
+          } else if (error instanceof Error) {
+            statusMessage.textContent = error.message;
+          } else {
+            statusMessage.textContent =
+              "기록 저장에 실패했어요. 잠시 후 다시 시도해 주세요.";
+          }
+          saveQuestionsButton.disabled = false;
+          saveQuestionsButton.textContent = "기록에 저장";
+        } finally {
+          generateButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

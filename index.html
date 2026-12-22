@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Y-ON · 홈 대시보드</title>
+    <link rel="stylesheet" href="./yon.css">
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-inner">
+        <a class="logo" href="./">
+          <span class="logo-mark" aria-hidden="true">Y</span>
+          <span>
+            <span class="logo-name">Y-ON.</span>
+            <span class="logo-sub">보건계열 학습관리</span>
+          </span>
+        </a>
+        <nav class="gnb" aria-label="주요 메뉴">
+          <a class="menu home" href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈 대시보드</a>
+          <a class="menu schedule" href="./schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>학사일정</a>
+          <a class="menu materials" href="./materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>전공 자료실</a>
+          <a class="menu records" href="./records.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>나의 학습 기록</a>
+          <a class="menu assistant" href="./ai-assistant.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>AI 학습 도우미</a>
+        </nav>
+      </div>
+    </div>
+
+    <main class="page">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">오늘의 복습</p>
+          <h2 id="hero-title">오늘도 차근차근 공부해 볼까요?</h2>
+          <p>공부한 내용을 입력하면 AI가 복습용 문항을 만들어 드려요.</p>
+        </div>
+        <a class="page-link" href="./ai-assistant.html">문항 만들러 가기</a>
+      </section>
+
+      <section class="stats" aria-label="학습 현황">
+        <article class="stat-card">
+          <p class="stat-label">저장된 문항</p>
+          <p id="record-count" class="stat-value">-</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">저장된 과목</p>
+          <p id="subject-count" class="stat-value">-</p>
+        </article>
+      </section>
+
+      <section class="card upcoming-card" aria-labelledby="home-upcoming-title">
+        <div class="list-header">
+          <h2 id="home-upcoming-title">다가오는 일정</h2>
+          <a class="text-link" href="./schedule.html">학사일정 전체 보기</a>
+        </div>
+        <ul class="event-list" id="home-upcoming-list"></ul>
+        <p class="empty-message" id="home-upcoming-empty" hidden>예정된 일정이 없어요. 학사일정에서 개인 일정을 추가해 보세요.</p>
+      </section>
+
+      <h2 class="section-title">메뉴</h2>
+      <section class="feature-grid" aria-label="주요 메뉴 바로가기">
+        <a class="feature-card schedule" href="./schedule.html">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+          <h3>학사일정</h3>
+          <p>학교·학과·개인·비교과 일정을 달력에서 확인해요.</p>
+          <span class="badge">이용 가능</span>
+        </a>
+        <div class="soon-card">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span>
+          <h3>전공 자료실</h3>
+          <p>전공 과목 자료를 모아 볼 수 있어요.</p>
+          <span class="badge soon">준비 중</span>
+        </div>
+        <a class="feature-card records" href="./records.html">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <h3>나의 학습 기록</h3>
+          <p>저장한 문항을 과목별로 다시 봐요.</p>
+          <span class="badge">이용 가능</span>
+        </a>
+        <a class="feature-card assistant" href="./ai-assistant.html">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+          <h3>AI 학습 도우미</h3>
+          <p>공부 내용으로 4지선다 문항을 만들어요.</p>
+          <span class="badge">이용 가능</span>
+        </a>
+      </section>
+    </main>
+
+    <script src="./schedule-data.js"></script>
+    <script>
+      async function renderHomeUpcoming() {
+        const list = document.querySelector("#home-upcoming-list");
+        const empty = document.querySelector("#home-upcoming-empty");
+        try {
+          await loadSchoolSchedule();
+        } catch {
+          empty.textContent = "학교 일정을 불러오지 못했어요. 개인 일정만 표시됩니다.";
+        }
+        const events = getUpcomingEvents(3);
+        list.replaceChildren(...events.map((event) => createUpcomingItem(event)));
+        empty.hidden = events.length > 0;
+      }
+
+      renderHomeUpcoming();
+
+      async function loadStats() {
+        try {
+          const response = await fetch("./api/records");
+          const payload = await response.json();
+          if (!response.ok || !payload.success) {
+            return;
+          }
+          document.querySelector("#record-count").textContent = payload.records.length;
+          document.querySelector("#subject-count").textContent = payload.subjects.length;
+        } catch {
+          // 통계를 가져오지 못하면 "-"를 그대로 둡니다.
+        }
+      }
+
+      loadStats();
+    </script>
+  </body>
+</html>
